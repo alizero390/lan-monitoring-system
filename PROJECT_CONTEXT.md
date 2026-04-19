@@ -4,158 +4,133 @@
 
 LAN Monitoring System
 
-## Tech Stack
+## Current Stack
 
-* Python 3.14
+* Python
 * Django
-* SQLite (current development database)
-* HTML / CSS / JavaScript
-* vis-network (topology visualization)
+* SQLite
+* HTML/CSS/JavaScript
+* vis-network
+* Chart.js
+* Git + GitHub
 
-## Project Goal
+---
 
-Build a LAN monitoring and topology visualization system that can:
+# Current System Status
 
-1. Discover active devices on a local network
-2. Store device information in database
-3. Detect router/default gateway
-4. Identify MAC addresses using ARP table
-5. Build logical topology graph
-6. Visualize network structure in browser
+## ✅ Core Features Completed
 
-## Current Progress Status
+### Network Discovery
 
-### ✅ Completed
+* Scan subnet for active devices
+* Detect IP addresses
+* Save devices in database
 
-## 1. Django Environment Setup
+### Device Identification
 
-* Virtual environment configured
-* Django installed
-* Project created successfully
-* Server runs without errors
+* MAC address detection using ARP
+* Router detection using default gateway
+* Device type classification (router / host)
+* Online status handling
 
-## 2. Apps Created
+### Topology Engine
 
-* network
-* topology
-* monitoring
-* dashboard
-
-## 3. Database Models Created
-
-### network app
-
-* Device
-* ScanResult
-
-### topology app
-
-* Connection
-
-### monitoring app
-
-* Metrics
-
-## 4. Device Discovery Engine
-
-Implemented in:
-
-network/scanner.py
-
-Features:
-
-* Ping subnet hosts
-* Detect active IP addresses
-* Save devices into database
-* Mark device online/offline
-
-## 5. MAC Address Detection
-
-Using Windows:
-
-arp -a
-
-Implemented:
-
-* Parse ARP table
-* Match IP to MAC
-* Save MAC address in Device model
-
-## 6. Router Detection
-
-Implemented using:
-
-ipconfig
-
-Logic:
-
-* Read default gateway
-* Match gateway IP with known device
-* Set device_type = router
-
-## 7. Topology Builder
-
-Implemented in:
-
-topology/builder.py
-
-Logic:
-
+* Build logical star topology
 * Router as central node
-* Build star topology
-* Create connections to hosts
+* Store graph edges in database
 
-## 8. Visualization
+### Visualization
 
-URL:
+* Interactive topology graph page
+* Router node highlighted
+* Hosts linked to router
 
-/topology/graph/
+### Dashboard System
 
-Implemented:
+* Professional dark UI
+* Sidebar navigation
+* Statistic cards
+* Device count metrics
+* Pie chart visualization
+* Device searchable table
+* Auto refresh dashboard
 
-* vis-network graph
-* Red node = Router
-* Blue nodes = Hosts
-* Interactive force graph
+### Device Management
 
-## Current Working Example
+* Clickable device rows
+* Device detail page
+* Connection count
+* Device metadata display
 
-Router:
-192.168.0.1
+### Live Operations
 
-Hosts:
-192.168.0.179
-192.168.0.196
-192.168.0.198
+* Scan Network button
+* Rebuild topology after scan
+* Live dashboard updates
 
-## Architecture
+### DevOps / Version Control
+
+* Git initialized
+* GitHub repository connected
+* Backup ready
+
+---
+
+# Current URLs
+
+/                     Dashboard
+/topology/graph/      Network graph
+/device/<id>/         Device detail
+/scan/                Run scan
+/admin/               Django admin
+
+---
+
+# Current Architecture
 
 Scanner Layer
-→ Detect devices
+→ Discovery + identification
 
-Identification Layer
-→ Router / MAC / Status
+Database Layer
+→ Devices + Connections + Metrics
 
 Graph Layer
-→ Nodes + Edges
+→ Topology inference
 
-Visualization Layer
-→ Browser Graph UI
+UI Layer
+→ Dashboard + Graph + Detail pages
 
-## Important Notes
+---
 
-Current topology is heuristic based:
-Router connected to all hosts.
+# Next Planned Phases
 
-This is acceptable for academic LAN monitoring systems.
+## Phase 7.7
 
-## Next Recommended Development Phases
+* Success messages
+* Loading spinner after scan
 
-1. Dashboard UI
-2. Live monitoring
-3. Auto refresh scans
-4. Alerts
-5. Analytics
-6. Export reports
-7. User authentication roles
-8. Production deployment
+## Phase 8
+
+* Live monitoring
+* Ping latency
+* Auto scheduled scans
+* Offline alerts
+
+## Phase 9
+
+* Analytics
+* Charts
+* Centrality metrics
+* Suspicious node detection
+
+## Phase 10
+
+* AI features
+* Failure prediction
+* Optimization recommendations
+
+---
+
+# Viva Summary Line
+
+Built a graph-based LAN monitoring platform using Django and Python that performs discovery, classification, topology inference, live scanning, and dashboard visualization.

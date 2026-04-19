@@ -1,52 +1,36 @@
 # TODO.md
 
-## High Priority
+## Immediate Next Tasks
 
-* Improve UI styling
-* Add navigation sidebar
-* Add dashboard homepage
-* Add scan button in frontend
-* Auto run scans
+* Phase 7.7 success messages
+* Loading spinner for scans
+* Better graph styling
+* Export CSV
 
-## Monitoring Features
+## Phase 8 Monitoring
 
-* Live ping latency
-* Device online/offline alerts
-* Response time chart
-* Historical metrics
+* Scheduled automatic scans
+* Ping latency tracking
+* Device offline alerts
+* Historical uptime logs
 
-## Topology Features
+## Phase 9 Analytics
 
-* Click node for device details
-* Drag nodes
-* Better labels
-* Edge styles
-* Wireless / Ethernet distinction
+* Device trends
+* Usage charts
+* Centrality analysis
+* Risk scoring
 
-## Security Features
+## Phase 10 AI
 
-* Login roles
-* Admin vs Viewer users
-* Audit logs
+* Predict outages
+* Detect anomalies
+* Recommend improvements
 
-## Reporting
+## Thesis Tasks
 
-* Export PDF report
-* Export CSV devices
-* Export topology image
-
-## Production
-
-* PostgreSQL migration
-* Deploy on VPS
-* Use Redis + Celery
-* Scheduled scans
-
-## Thesis Deliverables
-
-* UML diagrams
-* Flowcharts
-* Methodology chapter
-* Results chapter
 * Screenshots
-* Testing chapter
+* Architecture diagrams
+* Methodology chapter
+* Testing results
+* Conclusion chapter

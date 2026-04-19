@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<h1>Device Details</h1>
+
+<div class="content-box">
+
+<p><strong>IP Address:</strong> {{ device.ip_address }}</p>
+<p><strong>MAC Address:</strong> {{ device.mac_address }}</p>
+<p><strong>Type:</strong> {{ device.device_type }}</p>
+<p><strong>Status:</strong> {{ device.status }}</p>
+<p><strong>Total Connections:</strong> {{ connection_count }}</p>
+
+</div>
+
+<br>
+
+<div class="content-box">
+
+<h2>Connections</h2>
+
+<ul>
+{% for c in connections %}
+<li>{{ c.source.ip_address }} → {{ c.target.ip_address }}</li>
+{% empty %}
+<li>No connections found.</li>
+{% endfor %}
+</ul>
+
+</div>
+
+<br>
+
+<a href="/" style="text-decoration:none;">← Back to Dashboard</a>
+
+{% endblock %}

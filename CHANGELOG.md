@@ -1,47 +1,48 @@
 # CHANGELOG.md
 
-## Version 0.1.0
+## v0.1
 
-### Initial Setup
+* Django project setup
+* Apps created
+* Models created
 
-* Created Django project
-* Configured virtual environment
-* Added core apps
+## v0.2
 
-### Models Added
+* Network scanner added
+* Device storage implemented
+* MAC detection completed
+* Router detection fixed
 
-* Device
-* ScanResult
-* Metrics
-* Connection
+## v0.3
 
-### Scanner Engine
+* Topology builder completed
+* Interactive graph page added
 
-* Added subnet scanning
-* Ping active hosts
-* Store devices in DB
+## v0.4
 
-### MAC Detection
+* Dashboard homepage created
+* Statistic cards added
+* Sidebar navigation added
 
-* Integrated ARP parsing
-* Saved MAC addresses
+## v0.5
 
-### Router Detection
+* Pie chart dashboard added
+* Device table added
+* Search filter added
+* Auto refresh enabled
 
-* Added default gateway identification
+## v0.6
 
-### Topology
+* Device detail pages added
+* Premium dark UI added
+* Status badges added
 
-* Added graph connection builder
-* Star topology generation
+## v0.7
 
-### Visualization
+* Live Scan button added
+* Scan + topology rebuild from dashboard
+* GitHub backup connected
 
-* Added vis-network frontend graph
+## Current Stable Version
 
-### Debugging Completed
-
-* Fixed Django environment issues
-* Fixed model migrations
-* Fixed router save issue
-* Fixed admin display mismatch
+v0.7
