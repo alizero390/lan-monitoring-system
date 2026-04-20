@@ -1,9 +1,11 @@
+from django.http import JsonResponse
 from django.shortcuts import render, get_object_or_404
 from network.models import Device
 from topology.models import Connection
 from django.shortcuts import redirect
 from network.scanner import scan_network
 from topology.builder import build_topology
+
 
 def home(request):
     total_devices = Device.objects.count()
@@ -43,7 +45,17 @@ def device_detail(request, device_id):
 # Update graph data
 #  Refresh system live
 def run_scan(request):
-    scan_network("192.168.0.0/24")
-    build_topology()
+    try:
+        scan_network("192.168.0.0/24")
+        build_topology()
 
-    return redirect("/")
+        return JsonResponse({
+            "status": "success",
+            "message": "Scan completed successfully"
+        })
+
+    except Exception as e:
+        return JsonResponse({
+            "status": "error",
+            "message": str(e)
+        }, status=500)

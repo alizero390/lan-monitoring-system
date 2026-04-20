@@ -3,10 +3,12 @@
 {% block content %}
 
 <h1 style="margin-bottom:25px;">Network Operations Dashboard</h1>
-<a href="/scan/"style="display:inline-block;background:#2563eb;color:white;padding:12px 18px;border-radius:10px;text-decoration:none;margin-bottom:20px;font-weight:bold;
-">
-🔍 Scan Network
-</a>
+<button  id="scanBtn" class="scan-btn">
+    <span id="btnText">🔍 Live Scan</span>
+    <span id="spinner" class="spinner hidden"></span>
+</button>
+
+<div id="scanMessage"></div>
 
 <div class="cards">
 
@@ -94,7 +96,7 @@ new Chart(ctx, {
 <script>
 setTimeout(function(){
     location.reload();
-}, 10000);
+}, 4000);
 </script>
 
 {% comment %} Search Script {% endcomment %}
@@ -118,6 +120,58 @@ document.getElementById("searchInput").addEventListener("keyup", function() {
     });
 });
 </script>
+
+{% comment %} Live Scan Button {% endcomment %}
+<script>
+document.addEventListener("DOMContentLoaded", function(){
+
+    const btn = document.getElementById("scanBtn");
+
+    btn.addEventListener("click", function(){
+    
+        const spinner = document.getElementById("spinner");
+        const text = document.getElementById("btnText");
+        const msg = document.getElementById("scanMessage");
+
+        btn.disabled = true;
+        spinner.classList.remove("hidden");
+        text.innerText = "Scanning...";
+
+        msg.innerHTML = "";
+
+        fetch("/scan/")
+        .then(response => response.json())
+        .then(data => {
+    alert("SUCCESS WORKED");
+})
+
+        .catch(error => {
+
+            spinner.classList.add("hidden");
+            btn.disabled = false;
+            text.innerText = "🔍 Live Scan";
+
+            msg.innerHTML = `
+                <div style="
+                    background:#dc2626;
+                    color:white;
+                    padding:15px;
+                    margin-top:15px;
+                    border-radius:10px;
+                    font-weight:bold;
+                    text-align:center;
+                ">
+                    ❌ Scan Failed
+                </div>
+            `;
+        });
+
+    });
+
+});
+</script>
+
+
 
 
 
