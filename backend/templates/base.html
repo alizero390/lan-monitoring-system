@@ -214,6 +214,59 @@ tr:hover{
 .pdf-btn:hover{
     background:#b91c1c;
 }
+{% comment %} Extra Style or Global {% endcomment %}
+
+.page-title{
+    margin-bottom:20px;
+}
+
+/* Top bar layout */
+.top-bar{
+    display:flex;
+    gap:10px;
+    margin-bottom:20px;
+    flex-wrap:wrap;
+}
+
+/* Better search */
+.search-box{
+    padding:12px;
+    width:320px;
+    margin-bottom:15px;
+    border-radius:10px;
+    border:1px solid #334155;
+    background:#0f172a;
+    color:white;
+}
+
+/* Table header fix (remove white bg) */
+#deviceTable th{
+    background:#334155;
+    color:white;
+}
+
+/* Smooth hover */
+.card{
+    transition:0.25s ease;
+}
+
+.card:hover{
+    transform:translateY(-4px);
+    box-shadow:0 12px 25px rgba(0,0,0,0.35);
+}
+
+/* Button hover polish */
+.scan-btn,
+.export-btn,
+.pdf-btn{
+    transition:0.2s;
+}
+
+.scan-btn:hover,
+.export-btn:hover,
+.pdf-btn:hover{
+    transform:translateY(-2px);
+}
 
 </style>
 

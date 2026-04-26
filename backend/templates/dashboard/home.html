@@ -2,21 +2,19 @@
 
 {% block content %}
 
-<h1 style="margin-bottom:25px;">Network Operations Dashboard</h1>
-<button  id="scanBtn" class="scan-btn">
-    <span id="btnText">🔍 Live Scan</span>
-    <span id="spinner" class="spinner hidden"></span>
-</button>
+<h1 class="page-title">Network Operations Dashboard</h1>
+
+<div class="top-bar">
+    <button id="scanBtn" class="scan-btn">
+        <span id="btnText">🔍 Live Scan</span>
+        <span id="spinner" class="spinner hidden"></span>
+    </button>
+
+    <a href="/export/csv/" class="export-btn">📄 CSV</a>
+    <a href="/export/pdf/" class="pdf-btn">🧾 PDF</a>
+</div>
 
 <div id="scanMessage"></div>
-<a href="/export/csv/" class="export-btn">
-    📄 Export CSV
-</a>
-
-<a href="/export/pdf/" class="pdf-btn">
-    🧾 Export PDF
-</a>
-
 
 <div class="cards">
 
@@ -42,30 +40,28 @@
 
 </div>
 
-<div class="content-box" style="margin-bottom:25px;">
+<div class="content-box">
 <h2>Device Types</h2>
 <canvas id="deviceChart" height="100"></canvas>
 </div>
 
 <div class="content-box">
 <h2>Devices List</h2>
-<input type="text" id="searchInput" placeholder="Search devices..."
-style="padding:10px; width:300px; margin-bottom:15px;">
 
+<input type="text" id="searchInput" placeholder="🔍 Search devices..." class="search-box">
 
-<table id="deviceTable" style="width:100%; border-collapse:collapse;">
+<table id="deviceTable">
 
-<tr style="background:#f3f4f6;">
-<th style="padding:10px;">IP Address</th>
+<tr>
+<th>IP Address</th>
 <th>MAC Address</th>
 <th>Type</th>
 <th>Status</th>
 </tr>
 
 {% for device in devices %}
-<tr onclick="window.location='/device/{{ device.id }}/';"
-style="cursor:pointer;">
-<td style="padding:10px;">{{ device.ip_address }}</td>
+<tr onclick="window.location='/device/{{ device.id }}/';">
+<td>{{ device.ip_address }}</td>
 <td>{{ device.mac_address }}</td>
 <td>
 <span class="badge {{ device.device_type }}">
@@ -91,7 +87,7 @@ style="cursor:pointer;">
 const ctx = document.getElementById('deviceChart');
 
 new Chart(ctx, {
-    type: 'pie',
+    type: 'doughnut',
     data: {
         labels: ['Routers', 'Hosts'],
         datasets: [{
@@ -100,14 +96,13 @@ new Chart(ctx, {
     }
 });
 </script>
-{% comment %} Refresh Time 10s {% endcomment %}
+
 <script>
 setTimeout(function(){
     location.reload();
-}, 4000);
+}, 5000);
 </script>
 
-{% comment %} Search Script {% endcomment %}
 <script>
 document.getElementById("searchInput").addEventListener("keyup", function() {
 
@@ -120,16 +115,11 @@ document.getElementById("searchInput").addEventListener("keyup", function() {
 
         let text = row.innerText.toLowerCase();
 
-        if(text.includes(filter)){
-            row.style.display = "";
-        } else {
-            row.style.display = "none";
-        }
+        row.style.display = text.includes(filter) ? "" : "none";
     });
 });
 </script>
 
-{% comment %} Live Scan Button {% endcomment %}
 <script>
 document.addEventListener("DOMContentLoaded", function(){
 
@@ -143,7 +133,7 @@ document.addEventListener("DOMContentLoaded", function(){
 
         btn.disabled = true;
         spinner.classList.remove("hidden");
-        text.innerText = "Scanning Network...";
+        text.innerText = "Scanning...";
 
         msg.innerHTML = "";
 
@@ -183,10 +173,5 @@ document.addEventListener("DOMContentLoaded", function(){
 
 });
 </script>
-
-
-
-
-
 
 {% endblock %}
