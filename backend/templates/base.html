@@ -128,24 +128,18 @@ tr:hover{
 
 {% comment %} Scan button {% endcomment %}
 .scan-btn{
-    background: linear-gradient(135deg,#00c6ff,#0072ff);
+    background:#2563eb;
     color:white;
     border:none;
-    padding:12px 24px;
+    padding:14px 22px;
     border-radius:10px;
-    font-weight:600;
+    font-size:16px;
     cursor:pointer;
-    transition:0.3s;
+    font-weight:bold;
 }
 
 .scan-btn:hover{
-    transform:translateY(-2px);
-    box-shadow:0 8px 20px rgba(0,114,255,.3);
-}
-
-.scan-btn:disabled{
-    opacity:0.7;
-    cursor:not-allowed;
+    background:#1d4ed8;
 }
 
 .spinner{
@@ -155,8 +149,8 @@ tr:hover{
     border-top:3px solid white;
     border-radius:50%;
     display:inline-block;
-    animation:spin 1s linear infinite;
     margin-left:10px;
+    animation:spin 1s linear infinite;
 }
 
 .hidden{
@@ -164,28 +158,28 @@ tr:hover{
 }
 
 @keyframes spin{
+    0%{transform:rotate(0deg);}
     100%{transform:rotate(360deg);}
 }
 
-#scanMessage{
-    margin-top:15px;
-}
-
-.alert-success{
+.success-box{
     background:#16a34a;
     color:white;
     padding:14px;
+    margin-top:15px;
     border-radius:10px;
     font-weight:bold;
     text-align:center;
 }
 
-.alert-error{
+.error-box{
     background:#dc2626;
     color:white;
-    padding:12px;
+    padding:14px;
     margin-top:15px;
-    border-radius:8px;
+    border-radius:10px;
+    font-weight:bold;
+    text-align:center;
 }
 
 

@@ -10,6 +10,7 @@
 
 <div id="scanMessage"></div>
 
+
 <div class="cards">
 
 <div class="card">
@@ -128,23 +129,36 @@ document.addEventListener("DOMContentLoaded", function(){
     const btn = document.getElementById("scanBtn");
 
     btn.addEventListener("click", function(){
-    
+
         const spinner = document.getElementById("spinner");
         const text = document.getElementById("btnText");
         const msg = document.getElementById("scanMessage");
 
         btn.disabled = true;
         spinner.classList.remove("hidden");
-        text.innerText = "Scanning...";
+        text.innerText = "Scanning Network...";
 
         msg.innerHTML = "";
 
         fetch("/scan/")
         .then(response => response.json())
         .then(data => {
-    alert("SUCCESS WORKED");
-})
 
+            spinner.classList.add("hidden");
+            btn.disabled = false;
+            text.innerText = "🔍 Live Scan";
+
+            msg.innerHTML = `
+                <div class="success-box">
+                    ✅ ${data.message}
+                </div>
+            `;
+
+            setTimeout(() => {
+                location.reload();
+            }, 1500);
+
+        })
         .catch(error => {
 
             spinner.classList.add("hidden");
@@ -152,15 +166,7 @@ document.addEventListener("DOMContentLoaded", function(){
             text.innerText = "🔍 Live Scan";
 
             msg.innerHTML = `
-                <div style="
-                    background:#dc2626;
-                    color:white;
-                    padding:15px;
-                    margin-top:15px;
-                    border-radius:10px;
-                    font-weight:bold;
-                    text-align:center;
-                ">
+                <div class="error-box">
                     ❌ Scan Failed
                 </div>
             `;
@@ -170,6 +176,7 @@ document.addEventListener("DOMContentLoaded", function(){
 
 });
 </script>
+
 
 
 

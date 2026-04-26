@@ -59,3 +59,4 @@ def run_scan(request):
             "status": "error",
             "message": str(e)
         }, status=500)
+        
