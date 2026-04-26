@@ -1,3 +1,5 @@
+import csv
+from django.http import HttpResponse
 from django.http import JsonResponse
 from django.shortcuts import render, get_object_or_404
 from network.models import Device
@@ -5,7 +7,6 @@ from topology.models import Connection
 from django.shortcuts import redirect
 from network.scanner import scan_network
 from topology.builder import build_topology
-
 
 def home(request):
     total_devices = Device.objects.count()
@@ -60,3 +61,30 @@ def run_scan(request):
             "message": str(e)
         }, status=500)
         
+        # CSV Report
+        
+def export_csv(request):
+    response = HttpResponse(content_type='text/csv')
+    response['Content-Disposition'] = 'attachment; filename="network_report.csv"'
+
+    writer = csv.writer(response)
+    writer.writerow([
+        'ID',
+        'IP Address',
+        'MAC Address',
+        'Device Type',
+        'Status'
+    ])
+
+    devices = Device.objects.all()
+
+    for device in devices:
+        writer.writerow([
+            device.id,
+            device.ip_address,
+            device.mac_address,
+            device.device_type,
+            device.status
+        ])
+
+    return response
