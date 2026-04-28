@@ -14,6 +14,12 @@
     <a href="/export/pdf/" class="pdf-btn">🧾 PDF</a>
 </div>
 
+{% if offline_devices > 0 %}
+<div class="error-box" style="margin-bottom:20px;">
+⚠️ {{ offline_devices }} device(s) currently offline
+</div>
+{% endif %}
+
 <div id="scanMessage"></div>
 
 <div class="cards">
@@ -34,8 +40,8 @@
 </div>
 
 <div class="card">
-<h3>Connections</h3>
-<p>{{ links }}</p>
+<h3>Slow Devices</h3>
+<p>{{ slow_devices }}</p>
 </div>
 
 </div>
@@ -57,9 +63,9 @@ class="search-box">
 
 <tr>
 <th>IP Address</th>
-<th>MAC Address</th>
 <th>Vendor</th>
 <th>Ping</th>
+<th>Uptime</th>
 <th>Type</th>
 <th>Status</th>
 <th>Last Seen</th>
@@ -70,8 +76,6 @@ class="search-box">
 
 <td>{{ device.ip_address }}</td>
 
-<td>{{ device.mac_address|default:"-" }}</td>
-
 <td>{{ device.vendor|default:"Unknown" }}</td>
 
 <td>
@@ -81,6 +85,8 @@ class="search-box">
 -
 {% endif %}
 </td>
+
+<td>{{ device.uptime_percent }}%</td>
 
 <td>
 <span class="badge {{ device.device_type }}">
@@ -108,7 +114,7 @@ class="search-box">
 </table>
 
 </div>
-{% comment %} Recent Scan History {% endcomment %}
+
 <div class="content-box">
 <h2>Recent Scan History</h2>
 
@@ -127,10 +133,6 @@ class="search-box">
 <td>{{ log.total_devices }}</td>
 <td>{{ log.online_devices }}</td>
 <td>{{ log.offline_devices }}</td>
-</tr>
-{% empty %}
-<tr>
-<td colspan="4">No scan history yet.</td>
 </tr>
 {% endfor %}
 
@@ -212,18 +214,6 @@ document.addEventListener("DOMContentLoaded", function(){
                 location.reload();
             }, 1500);
 
-        })
-        .catch(error => {
-
-            spinner.classList.add("hidden");
-            btn.disabled = false;
-            text.innerText = "🔍 Live Scan";
-
-            msg.innerHTML = `
-                <div class="error-box">
-                    ❌ Scan Failed
-                </div>
-            `;
         });
 
     });

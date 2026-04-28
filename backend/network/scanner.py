@@ -126,13 +126,16 @@ def scan_network(subnet):
 
     network = ip_network(subnet, strict=False)
 
-    active_ips = []
     active_devices = []
 
-    # Step 1: mark all offline first
+    old_status = {
+        d.ip_address: d.status
+        for d in Device.objects.all()
+    }
+
+    # mark offline first
     Device.objects.all().update(status="offline")
 
-    # Step 2: scan subnet
     for ip in network.hosts():
 
         online, latency = ping(ip)
@@ -140,8 +143,6 @@ def scan_network(subnet):
         if online:
 
             ip_str = str(ip)
-
-            active_ips.append(ip_str)
 
             device, created = Device.objects.get_or_create(
                 ip_address=ip_str,
@@ -155,13 +156,19 @@ def scan_network(subnet):
             device.ping_ms = latency
             device.last_seen = timezone.now()
 
+            # uptime improve
+            device.uptime_percent = min(
+                100,
+                round(device.uptime_percent + 0.5, 2)
+            )
+
             device.save()
 
             active_devices.append(device)
 
             print(f"[+] Active: {ip_str}")
 
-    # Step 3: ARP table
+    # ARP MAC Detection
     arp_output = get_arp_table()
     arp_entries = parse_arp_table(arp_output)
 
@@ -176,10 +183,11 @@ def scan_network(subnet):
 
             device.save()
 
-    # Step 4: Router detect
+    # Router Detection
     gateway_ip = get_default_gateway()
 
     if gateway_ip:
+
         Device.objects.filter(
             ip_address=gateway_ip
         ).update(device_type="router")
@@ -188,7 +196,23 @@ def scan_network(subnet):
             ip_address=gateway_ip
         ).update(device_type="host")
 
-    # Step 5: Save Scan Log
+    # Offline handling
+    offline_devices = Device.objects.filter(status="offline")
+
+    for device in offline_devices:
+
+        device.uptime_percent = max(
+            0,
+            round(device.uptime_percent - 1, 2)
+        )
+
+        device.save()
+
+        # alert if changed from online -> offline
+        if old_status.get(device.ip_address) == "online":
+            print(f"[ALERT] {device.ip_address} went OFFLINE")
+
+    # Save Scan Log
     total = Device.objects.count()
     online = Device.objects.filter(status="online").count()
     offline = Device.objects.filter(status="offline").count()

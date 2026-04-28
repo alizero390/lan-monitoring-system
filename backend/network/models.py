@@ -23,7 +23,7 @@ class Device(models.Model):
 
     first_seen = models.DateTimeField(default=timezone.now)
     last_seen = models.DateTimeField(blank=True, null=True)
-
+    uptime_percent = models.FloatField(default=100)
     def __str__(self):
         return f"{self.ip_address} ({self.device_type})"
 

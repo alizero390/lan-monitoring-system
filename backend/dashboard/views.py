@@ -21,9 +21,16 @@ def home(request):
     online_devices = Device.objects.filter(status="online").count()
     offline_devices = Device.objects.filter(status="offline").count()
 
+    slow_devices = Device.objects.filter(
+        ping_ms__gt=100,
+        status="online"
+    ).count()
+
     devices = Device.objects.all().order_by("ip_address")
 
     scan_logs = ScanResult.objects.all().order_by("-timestamp")[:10]
+
+    offline_list = Device.objects.filter(status="offline")[:5]
 
     context = {
         "total_devices": total_devices,
@@ -32,11 +39,14 @@ def home(request):
         "links": links,
         "online_devices": online_devices,
         "offline_devices": offline_devices,
+        "slow_devices": slow_devices,
         "devices": devices,
         "scan_logs": scan_logs,
+        "offline_list": offline_list,
     }
 
     return render(request, "dashboard/home.html", context)
+
 
 
 
