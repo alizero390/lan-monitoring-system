@@ -24,13 +24,13 @@
 </div>
 
 <div class="card">
-<h3>Routers</h3>
-<p>{{ routers }}</p>
+<h3>Online</h3>
+<p>{{ online_devices }}</p>
 </div>
 
 <div class="card">
-<h3>Hosts</h3>
-<p>{{ hosts }}</p>
+<h3>Offline</h3>
+<p>{{ offline_devices }}</p>
 </div>
 
 <div class="card">
@@ -46,23 +46,42 @@
 </div>
 
 <div class="content-box">
-<h2>Devices List</h2>
+<h2>Devices Monitoring</h2>
 
-<input type="text" id="searchInput" placeholder="🔍 Search devices..." class="search-box">
+<input type="text"
+id="searchInput"
+placeholder="🔍 Search devices..."
+class="search-box">
 
 <table id="deviceTable">
 
 <tr>
 <th>IP Address</th>
 <th>MAC Address</th>
+<th>Vendor</th>
+<th>Ping</th>
 <th>Type</th>
 <th>Status</th>
+<th>Last Seen</th>
 </tr>
 
 {% for device in devices %}
 <tr onclick="window.location='/device/{{ device.id }}/';">
+
 <td>{{ device.ip_address }}</td>
-<td>{{ device.mac_address }}</td>
+
+<td>{{ device.mac_address|default:"-" }}</td>
+
+<td>{{ device.vendor|default:"Unknown" }}</td>
+
+<td>
+{% if device.ping_ms %}
+{{ device.ping_ms }} ms
+{% else %}
+-
+{% endif %}
+</td>
+
 <td>
 <span class="badge {{ device.device_type }}">
 {{ device.device_type }}
@@ -74,6 +93,44 @@
 {{ device.status }}
 </span>
 </td>
+
+<td>
+{% if device.last_seen %}
+{{ device.last_seen|date:"H:i:s" }}
+{% else %}
+-
+{% endif %}
+</td>
+
+</tr>
+{% endfor %}
+
+</table>
+
+</div>
+{% comment %} Recent Scan History {% endcomment %}
+<div class="content-box">
+<h2>Recent Scan History</h2>
+
+<table>
+
+<tr>
+<th>Scan Time</th>
+<th>Total</th>
+<th>Online</th>
+<th>Offline</th>
+</tr>
+
+{% for log in scan_logs %}
+<tr>
+<td>{{ log.timestamp|date:"Y-m-d H:i:s" }}</td>
+<td>{{ log.total_devices }}</td>
+<td>{{ log.online_devices }}</td>
+<td>{{ log.offline_devices }}</td>
+</tr>
+{% empty %}
+<tr>
+<td colspan="4">No scan history yet.</td>
 </tr>
 {% endfor %}
 

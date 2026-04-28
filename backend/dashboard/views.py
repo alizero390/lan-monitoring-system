@@ -1,3 +1,4 @@
+from network.models import ScanResult
 from reportlab.pdfgen import canvas
 from reportlab.lib.pagesizes import A4
 from datetime import datetime
@@ -17,17 +18,27 @@ def home(request):
     hosts = Device.objects.filter(device_type="host").count()
     links = Connection.objects.count()
 
-    devices = Device.objects.all()
+    online_devices = Device.objects.filter(status="online").count()
+    offline_devices = Device.objects.filter(status="offline").count()
+
+    devices = Device.objects.all().order_by("ip_address")
+
+    scan_logs = ScanResult.objects.all().order_by("-timestamp")[:10]
 
     context = {
         "total_devices": total_devices,
         "routers": routers,
         "hosts": hosts,
         "links": links,
+        "online_devices": online_devices,
+        "offline_devices": offline_devices,
         "devices": devices,
+        "scan_logs": scan_logs,
     }
 
     return render(request, "dashboard/home.html", context)
+
+
 
 
 def device_detail(request, device_id):

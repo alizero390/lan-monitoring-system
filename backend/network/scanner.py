@@ -1,121 +1,202 @@
 import subprocess
 import re
+import time
+
 from ipaddress import ip_network
-from .models import Device
-from network.models import Device
+from django.utils import timezone
+
+from network.models import Device, ScanResult
 
 
+# ----------------------------
+# Vendor Detection
+# ----------------------------
+def get_vendor(mac):
+
+    if not mac:
+        return "Unknown"
+
+    prefix = mac.upper()[0:8]
+
+    vendors = {
+        "B8-27-EB": "Raspberry Pi",
+        "FC-FB-FB": "Apple",
+        "3C-52-82": "HP",
+        "00-1B-63": "Cisco",
+        "F4-5C-89": "Samsung",
+        "00-50-56": "VMware",
+    }
+
+    return vendors.get(prefix, "Unknown")
+
+
+# ----------------------------
+# Ping Device
+# ----------------------------
 def ping(ip):
-    """
-    Ping a single IP address
-    """
+
+    start = time.time()
+
     try:
         result = subprocess.run(
             ["ping", "-n", "1", "-w", "500", str(ip)],
-            stdout=subprocess.DEVNULL
+            capture_output=True,
+            text=True
         )
-        return result.returncode == 0
+
+        latency = round((time.time() - start) * 1000, 2)
+
+        return result.returncode == 0, latency
+
     except Exception:
-        return False
+        return False, None
 
 
+# ----------------------------
+# ARP Table
+# ----------------------------
 def get_arp_table():
-    """
-    Get ARP table from system
-    """
-    result = subprocess.run(["arp", "-a"], capture_output=True, text=True)
+
+    result = subprocess.run(
+        ["arp", "-a"],
+        capture_output=True,
+        text=True
+    )
+
     return result.stdout
 
 
-def parse_arp_table(arp_output):
-    """
-    Extract IP and MAC from ARP table
-    """
+def parse_arp_table(output):
+
     arp_entries = {}
 
-    lines = arp_output.split("\n")
+    lines = output.split("\n")
 
     for line in lines:
-        match = re.search(r"(\d+\.\d+\.\d+\.\d+)\s+([\w-]+)\s+", line)
+
+        match = re.search(
+            r"(\d+\.\d+\.\d+\.\d+)\s+([\w-]+)",
+            line
+        )
+
         if match:
             ip = match.group(1)
             mac = match.group(2)
+
             arp_entries[ip] = mac
 
     return arp_entries
+
+
+# ----------------------------
+# Gateway
+# ----------------------------
 def get_default_gateway():
-    """
-    Get default gateway (router IP) on Windows
-    """
-    result = subprocess.run("ipconfig", capture_output=True, text=True)
+
+    result = subprocess.run(
+        "ipconfig",
+        capture_output=True,
+        text=True
+    )
 
     lines = result.stdout.split("\n")
 
     for i, line in enumerate(lines):
+
         if "Default Gateway" in line:
+
             parts = line.split(":")
-            # Case 1: Gateway on same line
+
             if len(parts) > 1 and parts[1].strip():
                 return parts[1].strip()
-            # Case 2: Gateway on next line
+
             elif i + 1 < len(lines):
                 next_line = lines[i + 1].strip()
+
                 if next_line:
                     return next_line
 
     return None
 
 
-
-
-
+# ----------------------------
+# Main Scan
+# ----------------------------
 def scan_network(subnet):
-    """
-    Scan network and collect devices + MAC addresses
-    """
+
     network = ip_network(subnet, strict=False)
 
+    active_ips = []
     active_devices = []
 
-    # Step 1: Ping scan
+    # Step 1: mark all offline first
+    Device.objects.all().update(status="offline")
+
+    # Step 2: scan subnet
     for ip in network.hosts():
-        if ping(ip):
-            print(f"[+] Active: {ip}")
+
+        online, latency = ping(ip)
+
+        if online:
+
+            ip_str = str(ip)
+
+            active_ips.append(ip_str)
 
             device, created = Device.objects.get_or_create(
-                ip_address=str(ip),
+                ip_address=ip_str,
                 defaults={
-                    # "device_type": "host",
+                    "device_type": "host",
                     "status": "online"
                 }
             )
 
-            if not created:
-                device.status = "online"
-                device.save()
+            device.status = "online"
+            device.ping_ms = latency
+            device.last_seen = timezone.now()
+
+            device.save()
 
             active_devices.append(device)
 
-    # Step 2: Get ARP table
+            print(f"[+] Active: {ip_str}")
+
+    # Step 3: ARP table
     arp_output = get_arp_table()
     arp_entries = parse_arp_table(arp_output)
 
-    # Step 3: Assign MAC addresses
     for device in active_devices:
-        ip = device.ip_address
-        if ip in arp_entries:
-            device.mac_address = arp_entries[ip]
+
+        if device.ip_address in arp_entries:
+
+            mac = arp_entries[device.ip_address]
+
+            device.mac_address = mac
+            device.vendor = get_vendor(mac)
+
             device.save()
-            
-              # Step 4: Device Type Detection
+
+    # Step 4: Router detect
     gateway_ip = get_default_gateway()
-    print("Gateway:", gateway_ip)
 
-# Set router
-    Device.objects.filter(ip_address=gateway_ip).update(device_type="router")
+    if gateway_ip:
+        Device.objects.filter(
+            ip_address=gateway_ip
+        ).update(device_type="router")
 
-# Set all others as host
-    Device.objects.exclude(ip_address=gateway_ip).update(device_type="host")
+        Device.objects.exclude(
+            ip_address=gateway_ip
+        ).update(device_type="host")
 
+    # Step 5: Save Scan Log
+    total = Device.objects.count()
+    online = Device.objects.filter(status="online").count()
+    offline = Device.objects.filter(status="offline").count()
+
+    ScanResult.objects.create(
+        total_devices=total,
+        online_devices=online,
+        offline_devices=offline
+    )
 
     return active_devices
