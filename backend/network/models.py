@@ -36,5 +36,8 @@ class ScanResult(models.Model):
     online_devices = models.IntegerField(default=0)
     offline_devices = models.IntegerField(default=0)
 
+    avg_ping = models.FloatField(default=0)
+
     def __str__(self):
         return f"Scan at {self.timestamp}"
+

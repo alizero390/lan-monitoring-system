@@ -217,10 +217,21 @@ def scan_network(subnet):
     online = Device.objects.filter(status="online").count()
     offline = Device.objects.filter(status="offline").count()
 
-    ScanResult.objects.create(
-        total_devices=total,
-        online_devices=online,
-        offline_devices=offline
+    online_qs = Device.objects.filter(status="online")
+
+    if online_qs.exists():
+     avg_ping = round(
+        sum([d.ping_ms or 0 for d in online_qs]) / online_qs.count(),
+        2
     )
+    else:
+     avg_ping = 0
+
+    ScanResult.objects.create(
+    total_devices=total,
+    online_devices=online,
+    offline_devices=offline,
+    avg_ping=avg_ping
+)
 
     return active_devices

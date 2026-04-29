@@ -28,24 +28,55 @@ def home(request):
 
     devices = Device.objects.all().order_by("ip_address")
 
+    top_slow = Device.objects.filter(
+        status="online"
+    ).order_by("-ping_ms")[:5]
+
     scan_logs = ScanResult.objects.all().order_by("-timestamp")[:10]
 
-    offline_list = Device.objects.filter(status="offline")[:5]
+    chart_logs = ScanResult.objects.filter(
+        avg_ping__gt=0
+    ).order_by("-timestamp")[:10]
+
+    labels = []
+    online_data = []
+    offline_data = []
+    ping_data = []
+
+    for log in reversed(chart_logs):
+        labels.append(log.timestamp.strftime("%H:%M"))
+        online_data.append(log.online_devices)
+        offline_data.append(log.offline_devices)
+        ping_data.append(log.avg_ping)
+
+    uptime = 0
+
+    if total_devices > 0:
+        uptime = round((online_devices / total_devices) * 100, 1)
 
     context = {
         "total_devices": total_devices,
         "routers": routers,
         "hosts": hosts,
         "links": links,
+
         "online_devices": online_devices,
         "offline_devices": offline_devices,
         "slow_devices": slow_devices,
+        "uptime": uptime,
+
         "devices": devices,
+        "top_slow": top_slow,
         "scan_logs": scan_logs,
-        "offline_list": offline_list,
+
+        "labels": labels,
+        "online_data": online_data,
+        "offline_data": offline_data,
+        "ping_data": ping_data,
     }
 
     return render(request, "dashboard/home.html", context)
+
 
 
 

@@ -44,12 +44,55 @@
 <p>{{ slow_devices }}</p>
 </div>
 
+<div class="card">
+<h3>Uptime %</h3>
+<p>{{ uptime }}%</p>
 </div>
+
+
+</div>
+
 
 <div class="content-box">
 <h2>Device Types</h2>
 <canvas id="deviceChart" height="100"></canvas>
 </div>
+
+<div class="content-box">
+<h2>Network Availability Trend</h2>
+<canvas id="trendChart" height="100"></canvas>
+</div>
+
+<div class="content-box">
+<h2>Average Ping Trend</h2>
+
+<canvas id="pingChart" height="100"></canvas>
+</div>
+<div class="content-box">
+<h2>Top Slow Devices</h2>
+
+<table>
+<tr>
+<th>IP</th>
+<th>Ping</th>
+<th>Status</th>
+</tr>
+
+{% for d in top_slow %}
+<tr>
+<td>{{ d.ip_address }}</td>
+<td>{{ d.ping_ms }} ms</td>
+<td>
+<span class="badge online">
+{{ d.status }}
+</span>
+</td>
+</tr>
+{% endfor %}
+
+</table>
+</div>
+
 
 <div class="content-box">
 <h2>Devices Monitoring</h2>
@@ -220,5 +263,56 @@ document.addEventListener("DOMContentLoaded", function(){
 
 });
 </script>
+
+<script>
+new Chart(document.getElementById('trendChart'), {
+    type: 'line',
+    data: {
+        labels: {{ labels|safe }},
+        datasets: [
+        {
+            label: 'Online',
+            data: {{ online_data|safe }},
+            borderColor: '#22c55e',
+            backgroundColor: '#22c55e33',
+            tension: 0.3
+        },
+        {
+            label: 'Offline',
+            data: {{ offline_data|safe }},
+            borderColor: '#ef4444',
+            backgroundColor: '#ef444433',
+            tension: 0.3
+        }]
+    },
+    options: {
+        responsive: true
+    }
+});
+</script>
+
+
+<script>
+new Chart(document.getElementById('pingChart'), {
+    type: 'bar',
+    data: {
+        labels: {{ labels|safe }},
+        datasets: [{
+            label: 'Avg Ping ms',
+            data: {{ ping_data|safe }},
+            backgroundColor: '#3b82f6'
+        }]
+    },
+    options: {
+        responsive: true,
+        scales: {
+            y: {
+                beginAtZero: true
+            }
+        }
+    }
+});
+</script>
+
 
 {% endblock %}
