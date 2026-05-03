@@ -1,36 +1,40 @@
-# TODO.md
+# TODO
 
-## Immediate Next Tasks
+## Next Planned Release: v1.2.1
 
-* Phase 7.7 success messages
-* Loading spinner for scans
-* Better graph styling
-* Export CSV
+### Analytics Dashboard
+- Ping latency trend charts
+- Uptime charts
+- Device availability trends
+- Online/offline timeline
 
-## Phase 8 Monitoring
+### Alerts
+- Email alerts when device goes offline
+- Browser popup alerts
+- Alert history records
 
-* Scheduled automatic scans
-* Ping latency tracking
-* Device offline alerts
-* Historical uptime logs
+### Scheduler Upgrades
+- In-app internal scheduler
+- Scan interval settings page
 
-## Phase 9 Analytics
+### Device Intelligence
+- Important node detection
+- Isolated device detection
+- Security suspicious device checks
 
-* Device trends
-* Usage charts
-* Centrality analysis
-* Risk scoring
+---
 
-## Phase 10 AI
+## Future Releases
 
-* Predict outages
-* Detect anomalies
-* Recommend improvements
+### v1.3.0
+- AI anomaly detection
+- Predict downtime
+- Predict device failures
+- Smart recommendations
+- AI network assistant
 
-## Thesis Tasks
-
-* Screenshots
-* Architecture diagrams
-* Methodology chapter
-* Testing results
-* Conclusion chapter
+### v1.4.0
+- Multi-site monitoring
+- Remote agents
+- User login roles
+- REST API

@@ -1,136 +1,68 @@
-# PROJECT_CONTEXT.md
+# PROJECT CONTEXT
 
 ## Project Name
-
 LAN Monitoring System
 
-## Current Stack
+## Current Stable Version
+v1.2.0
 
-* Python
-* Django
-* SQLite
-* HTML/CSS/JavaScript
-* vis-network
-* Chart.js
-* Git + GitHub
+## Stack
+- Windows
+- VS Code
+- Python
+- Django
+- SQLite
+- HTML / CSS / JavaScript
+- Chart.js
+- vis-network
+- GitHub
 
----
+## Existing Django Apps
+- network
+- dashboard
+- topology
+- monitoring
 
-# Current System Status
+## Current Core Features
 
-## ✅ Core Features Completed
+### Scanning Engine
+- Live LAN scan button
+- Scheduled automatic scans
+- Ping sweep discovery
+- MAC address detection
+- Router detection
+- Device type classification
+- Vendor detection
 
-### Network Discovery
+### Monitoring
+- Online / Offline tracking
+- Uptime percentage
+- Last seen timestamps
+- Ping latency monitoring
+- Offline alerts in terminal
+- Historical scan logs
 
-* Scan subnet for active devices
-* Detect IP addresses
-* Save devices in database
+### Dashboard
+- Device cards
+- Search system
+- Auto refresh
+- Device table
+- Charts
+- Slow device counters
+- Offline alert banner
 
-### Device Identification
+### Reports
+- Export CSV
+- Export PDF
 
-* MAC address detection using ARP
-* Router detection using default gateway
-* Device type classification (router / host)
-* Online status handling
+### UI
+- Dark professional interface
+- Responsive cards
+- Improved dashboard layout
 
-### Topology Engine
+## Current Scheduler Method
+Windows Task Scheduler + Django autoscan command
 
-* Build logical star topology
-* Router as central node
-* Store graph edges in database
-
-### Visualization
-
-* Interactive topology graph page
-* Router node highlighted
-* Hosts linked to router
-
-### Dashboard System
-
-* Professional dark UI
-* Sidebar navigation
-* Statistic cards
-* Device count metrics
-* Pie chart visualization
-* Device searchable table
-* Auto refresh dashboard
-
-### Device Management
-
-* Clickable device rows
-* Device detail page
-* Connection count
-* Device metadata display
-
-### Live Operations
-
-* Scan Network button
-* Rebuild topology after scan
-* Live dashboard updates
-
-### DevOps / Version Control
-
-* Git initialized
-* GitHub repository connected
-* Backup ready
-
----
-
-# Current URLs
-
-/                     Dashboard
-/topology/graph/      Network graph
-/device/<id>/         Device detail
-/scan/                Run scan
-/admin/               Django admin
-
----
-
-# Current Architecture
-
-Scanner Layer
-→ Discovery + identification
-
-Database Layer
-→ Devices + Connections + Metrics
-
-Graph Layer
-→ Topology inference
-
-UI Layer
-→ Dashboard + Graph + Detail pages
-
----
-
-# Next Planned Phases
-
-## Phase 7.7
-
-* Success messages
-* Loading spinner after scan
-
-## Phase 8
-
-* Live monitoring
-* Ping latency
-* Auto scheduled scans
-* Offline alerts
-
-## Phase 9
-
-* Analytics
-* Charts
-* Centrality metrics
-* Suspicious node detection
-
-## Phase 10
-
-* AI features
-* Failure prediction
-* Optimization recommendations
-
----
-
-# Viva Summary Line
-
-Built a graph-based LAN monitoring platform using Django and Python that performs discovery, classification, topology inference, live scanning, and dashboard visualization.
+## Status
+Stable and tested successfully.
+Ready for analytics phase.

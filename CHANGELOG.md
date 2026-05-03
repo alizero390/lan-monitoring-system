@@ -1,48 +1,44 @@
-# CHANGELOG.md
+# CHANGELOG
 
-## v0.1
+---
 
-* Django project setup
-* Apps created
-* Models created
+## v1.2.0 - Scheduled Auto Monitoring Release
 
-## v0.2
+### Added
+- Scheduled automatic scan system
+- Django management command: autoscan
+- Windows Task Scheduler compatibility
+- Automatic background LAN scans
+- Scan logs continue updating automatically
+- Real-time device status refresh
+- Improved monitoring workflow
 
-* Network scanner added
-* Device storage implemented
-* MAC detection completed
-* Router detection fixed
+### Improved
+- Production-ready monitoring behavior
+- Stable recurring scans every 5 minutes
+- Better LAN visibility without manual scan button use
 
-## v0.3
+### Verified
+- Device online/offline updates working
+- Ping updates working
+- Last seen updates working
+- Historical logs increasing correctly
 
-* Topology builder completed
-* Interactive graph page added
+---
 
-## v0.4
+## v1.1.1
+- Uptime tracking
+- Offline alerts
+- Ping monitoring
+- Monitoring dashboard improvements
 
-* Dashboard homepage created
-* Statistic cards added
-* Sidebar navigation added
+## v1.1.0
+- Vendor detection
+- Offline tracking
+- Scan logs
 
-## v0.5
-
-* Pie chart dashboard added
-* Device table added
-* Search filter added
-* Auto refresh enabled
-
-## v0.6
-
-* Device detail pages added
-* Premium dark UI added
-* Status badges added
-
-## v0.7
-
-* Live Scan button added
-* Scan + topology rebuild from dashboard
-* GitHub backup connected
-
-## Current Stable Version
-
-v0.7
+## v1.0.1
+- Export CSV
+- Export PDF
+- UI polish
+- Graph improvements
