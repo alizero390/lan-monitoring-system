@@ -13,7 +13,8 @@
     <a href="/export/csv/" class="export-btn">📄 CSV</a>
     <a href="/export/pdf/" class="pdf-btn">🧾 PDF</a>
 </div>
-
+   <!-- 🔥 REQUIRED for messages -->
+   <div id="scanMessage"></div>
 {% if offline_devices > 0 %}
 <div class="error-box" style="margin-bottom:20px;">
 ⚠️ {{ offline_devices }} device(s) currently offline
@@ -119,7 +120,7 @@ class="search-box">
 
 <td>{{ device.ip_address }}</td>
 
-<td>{{ device.vendor|default:"Unknown" }}</td>
+<td>{{ device.vendor }}</td>
 
 <td>
 {% if device.ping_ms %}
@@ -223,41 +224,60 @@ document.getElementById("searchInput").addEventListener("keyup", function() {
 </script>
 
 <script>
-document.addEventListener("DOMContentLoaded", function(){
+document.addEventListener("DOMContentLoaded", function () {
 
     const btn = document.getElementById("scanBtn");
 
-    btn.addEventListener("click", function(){
+    btn.addEventListener("click", function () {
 
         const spinner = document.getElementById("spinner");
         const text = document.getElementById("btnText");
         const msg = document.getElementById("scanMessage");
 
+        // UI state
         btn.disabled = true;
         spinner.classList.remove("hidden");
         text.innerText = "Scanning...";
-
         msg.innerHTML = "";
 
         fetch("/scan/")
-        .then(response => response.json())
-        .then(data => {
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error("Server error");
+                }
+                return response.json();
+            })
+            .then(data => {
 
-            spinner.classList.add("hidden");
-            btn.disabled = false;
-            text.innerText = "🔍 Live Scan";
+                spinner.classList.add("hidden");
+                btn.disabled = false;
+                text.innerText = "🔍 Live Scan";
 
-            msg.innerHTML = `
-                <div class="success-box">
-                    ✅ ${data.message}
-                </div>
-            `;
+                msg.innerHTML = `
+                    <div class="success-box">
+                        ✅ ${data.message}
+                    </div>
+                `;
 
-            setTimeout(() => {
-                location.reload();
-            }, 1500);
+                // 🔥 FORCE REFRESH (IMPORTANT)
+                setTimeout(() => {
+                    window.location.reload(true);
+                }, 1500);
+            })
+            .catch(error => {
 
-        });
+                spinner.classList.add("hidden");
+                btn.disabled = false;
+                text.innerText = "🔍 Live Scan";
+
+                msg.innerHTML = `
+                    <div class="error-box">
+                        ❌ Scan failed: ${error.message}
+                    </div>
+                `;
+
+                console.error("Scan error:", error);
+            });
 
     });
 
