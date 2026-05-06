@@ -133,8 +133,16 @@ class="search-box">
 <td>{{ device.uptime_percent }}%</td>
 
 <td>
-<span class="badge {{ device.device_type }}">
-{{ device.device_type }}
+<span class="badge {{ device.device_type|default:'unknown' }}">
+    {% if device.device_type == "mobile" %}
+        📱 Mobile
+    {% elif device.device_type == "router" %}
+        🌐 Router
+    {% elif device.device_type == "virtual" %}
+        💻 Virtual
+    {% else %}
+        🖥️ Host
+    {% endif %}
 </span>
 </td>
 

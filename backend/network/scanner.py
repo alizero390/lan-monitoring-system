@@ -1,30 +1,81 @@
 from .vendor_db import load_oui, get_vendor
+
 import subprocess
 import re
 import time
 
 from ipaddress import ip_network
 from django.utils import timezone
+
 from network.models import Device, ScanResult
 
-# preload OUI once
+
+# ----------------------------
+# PRELOAD OUI DATABASE
+# ----------------------------
 load_oui()
+
+
+# ----------------------------
+# Device Type Detection
+# ----------------------------
+def detect_device_type(vendor, mac):
+
+    if not vendor:
+        return "host"
+
+    vendor = vendor.lower()
+
+    # 📱 Mobile Devices
+    if any(x in vendor for x in [
+        "apple",
+        "samsung",
+        "xiaomi",
+        "oppo",
+        "vivo",
+        "huawei"
+    ]):
+        return "mobile"
+
+    # 🌐 Routers / Network Devices
+    if any(x in vendor for x in [
+        "cisco",
+        "tenda",
+        "tp-link",
+        "mikrotik",
+        "d-link",
+        "netgear"
+    ]):
+        return "router"
+
+    # 💻 Virtual Machines
+    if any(x in vendor for x in [
+        "vmware",
+        "virtualbox",
+        "microsoft"
+    ]):
+        return "virtual"
+
+    # 🖥️ Default
+    return "host"
 
 
 # ----------------------------
 # Ping Device
 # ----------------------------
 def ping(ip):
+
     start = time.time()
 
     try:
         result = subprocess.run(
-            ["ping", "-n", "1", "-w", "500", str(ip)],
+           ["ping", "-n", "2", "-w", "1000", str(ip)],
             capture_output=True,
             text=True
         )
 
         latency = round((time.time() - start) * 1000, 2)
+
         return result.returncode == 0, latency
 
     except Exception:
@@ -35,20 +86,24 @@ def ping(ip):
 # ARP Table
 # ----------------------------
 def get_arp_table():
+
     result = subprocess.run(
         ["arp", "-a"],
         capture_output=True,
         text=True
     )
+
     return result.stdout
 
 
 def parse_arp_table(output):
+
     arp_entries = {}
 
     lines = output.split("\n")
 
     for line in lines:
+
         line = line.strip()
 
         if not line:
@@ -60,22 +115,26 @@ def parse_arp_table(output):
         )
 
         if match:
+
             ip = match.group(1)
             mac = match.group(2).lower()
 
+            # skip broadcast MAC
             if mac == "ff-ff-ff-ff-ff-ff":
                 continue
 
             arp_entries[ip] = mac
+
             print(f"[ARP] {ip} → {mac}")
 
     return arp_entries
 
 
 # ----------------------------
-# Gateway
+# Gateway Detection
 # ----------------------------
 def get_default_gateway():
+
     result = subprocess.run(
         "ipconfig",
         capture_output=True,
@@ -85,14 +144,18 @@ def get_default_gateway():
     lines = result.stdout.split("\n")
 
     for i, line in enumerate(lines):
+
         if "Default Gateway" in line:
+
             parts = line.split(":")
 
             if len(parts) > 1 and parts[1].strip():
                 return parts[1].strip()
 
             elif i + 1 < len(lines):
+
                 next_line = lines[i + 1].strip()
+
                 if next_line:
                     return next_line
 
@@ -100,11 +163,12 @@ def get_default_gateway():
 
 
 # ----------------------------
-# Main Scan
+# MAIN NETWORK SCAN
 # ----------------------------
 def scan_network(subnet):
 
     network = ip_network(subnet, strict=False)
+
     active_devices = []
 
     old_status = {
@@ -112,7 +176,7 @@ def scan_network(subnet):
         for d in Device.objects.all()
     }
 
-    # mark all offline first
+    # mark all devices offline first
     Device.objects.all().update(status="offline")
 
     # ----------------------------
@@ -123,6 +187,7 @@ def scan_network(subnet):
         online, latency = ping(ip)
 
         if online:
+
             ip_str = str(ip)
 
             device, created = Device.objects.get_or_create(
@@ -137,80 +202,105 @@ def scan_network(subnet):
             device.ping_ms = latency
             device.last_seen = timezone.now()
 
+            # improve uptime
             device.uptime_percent = min(
                 100,
                 round(device.uptime_percent + 0.5, 2)
             )
 
             device.save()
+
             active_devices.append(device)
 
             print(f"[+] Active: {ip_str}")
 
-# 🔥 CLEAR ARP CACHE FIRST (IMPORTANT)
-    subprocess.run(["arp", "-d", "*"], shell=True)
-    
-    # 🔥 repopulate ARP
+    # ----------------------------
+    # STEP 2: Clear ARP Cache
+    # ----------------------------
+    subprocess.run(
+        ["arp", "-d", "*"],
+        shell=True
+    )
+
+    # ----------------------------
+    # STEP 3: Repopulate ARP Cache
+    # ----------------------------
     for device in active_devices:
-     subprocess.run(["ping", "-n", "1", device.ip_address],
-                   stdout=subprocess.DEVNULL)
 
-    arp_output = get_arp_table()
-
+        subprocess.run(
+            ["ping", "-n", "1", device.ip_address],
+            stdout=subprocess.DEVNULL
+        )
 
     # ----------------------------
-    # STEP 2: ARP + Vendor Detection
+    # STEP 4: ARP + Vendor Detection
     # ----------------------------
     arp_output = get_arp_table()
+
     arp_entries = parse_arp_table(arp_output)
 
     for device in active_devices:
 
-     mac = arp_entries.get(device.ip_address)
+        mac = arp_entries.get(device.ip_address)
 
-    # ❌ No MAC found
-     if not mac:
-        device.vendor = "No MAC Detected"
+        # no MAC found
+        if not mac:
+
+            device.vendor = "No MAC Detected"
+            device.device_type = "unknown"
+
+            device.save()
+
+            print(f"[NO MAC] {device.ip_address}")
+
+            continue
+
+        # normalize MAC
+        mac = mac.lower()
+
+        # get vendor
+        vendor = get_vendor(mac)
+
+        # special cases
+        if vendor == "IEEE Registration Authority":
+            vendor = "Private / Virtual Device"
+
+        if not vendor or vendor == "Unknown":
+            vendor = "Unknown Device"
+
+        # detect device type
+        device_type = detect_device_type(vendor, mac)
+
+        # save updates
+        device.mac_address = mac
+        device.vendor = vendor
+        device.device_type = device_type
+
         device.save()
 
-        print(f"[NO MAC] {device.ip_address}")
-        continue
+        print(
+            f"[UPDATED] {device.ip_address} → "
+            f"{mac} ({vendor}) [{device_type}]"
+        )
 
-    # Normalize MAC
-    mac = mac.lower()
-
-    # Get vendor from OUI
-    vendor = get_vendor(mac)
-
-    # ⚠️ Handle special cases
-    if vendor == "IEEE Registration Authority":
-        vendor = "Private / Virtual Device"
-
-    if not vendor or vendor == "Unknown":
-        vendor = "Unknown Device"
-
-    # ✅ Force update every scan
-    device.mac_address = mac
-    device.vendor = vendor
-
-    device.save()
-
-    print(f"[UPDATED] {device.ip_address} → {mac} ({vendor})")
     # ----------------------------
-    # STEP 3: Router Detection
+    # STEP 5: Router Detection
     # ----------------------------
     gateway_ip = get_default_gateway()
 
     if gateway_ip:
-        Device.objects.filter(ip_address=gateway_ip).update(device_type="router")
-        Device.objects.exclude(ip_address=gateway_ip).update(device_type="host")
+
+        Device.objects.filter(
+            ip_address=gateway_ip
+        ).update(device_type="router")
 
     # ----------------------------
-    # STEP 4: Offline Handling
+    # STEP 6: Offline Handling
     # ----------------------------
     offline_devices = Device.objects.filter(status="offline")
 
     for device in offline_devices:
+
         device.uptime_percent = max(
             0,
             round(device.uptime_percent - 1, 2)
@@ -219,22 +309,36 @@ def scan_network(subnet):
         device.save()
 
         if old_status.get(device.ip_address) == "online":
-            print(f"[ALERT] {device.ip_address} went OFFLINE")
+
+            print(
+                f"[ALERT] "
+                f"{device.ip_address} went OFFLINE"
+            )
 
     # ----------------------------
-    # STEP 5: Scan Log
+    # STEP 7: Save Scan Log
     # ----------------------------
     total = Device.objects.count()
-    online = Device.objects.filter(status="online").count()
-    offline = Device.objects.filter(status="offline").count()
+
+    online = Device.objects.filter(
+        status="online"
+    ).count()
+
+    offline = Device.objects.filter(
+        status="offline"
+    ).count()
 
     online_qs = Device.objects.filter(status="online")
 
     if online_qs.exists():
+
         avg_ping = round(
-            sum([d.ping_ms or 0 for d in online_qs]) / online_qs.count(),
+            sum(
+                [d.ping_ms or 0 for d in online_qs]
+            ) / online_qs.count(),
             2
         )
+
     else:
         avg_ping = 0
 
