@@ -1,3 +1,4 @@
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from .vendor_db import load_oui, get_vendor
 
 import subprocess
@@ -160,7 +161,20 @@ def get_default_gateway():
                     return next_line
 
     return None
+# ----------------------------
+# Scan Single IP
+# ----------------------------
+def scan_ip(ip):
 
+    online, latency = ping(ip)
+
+    if not online:
+        return None
+
+    return {
+        "ip": str(ip),
+        "latency": latency
+    }
 
 # ----------------------------
 # MAIN NETWORK SCAN
@@ -180,15 +194,26 @@ def scan_network(subnet):
     Device.objects.all().update(status="offline")
 
     # ----------------------------
-    # STEP 1: Ping Scan
+    # STEP 1: Multithreaded Ping Scan
     # ----------------------------
-    for ip in network.hosts():
+    futures = []
 
-        online, latency = ping(ip)
+    with ThreadPoolExecutor(max_workers=100) as executor:
 
-        if online:
+        for ip in network.hosts():
+            futures.append(
+                executor.submit(scan_ip, ip)
+            )
 
-            ip_str = str(ip)
+        for future in as_completed(futures):
+
+            result = future.result()
+
+            if not result:
+                continue
+
+            ip_str = result["ip"]
+            latency = result["latency"]
 
             device, created = Device.objects.get_or_create(
                 ip_address=ip_str,
@@ -202,7 +227,6 @@ def scan_network(subnet):
             device.ping_ms = latency
             device.last_seen = timezone.now()
 
-            # improve uptime
             device.uptime_percent = min(
                 100,
                 round(device.uptime_percent + 0.5, 2)
